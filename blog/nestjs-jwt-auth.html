@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Build JWT Authentication in NestJS — Abdelilah Ommane</title>
+  <meta name="description" content="A practical NestJS JWT authentication guide using Passport and @nestjs/jwt to protect your API routes." />
+  <link rel="canonical" href="https://abdelilahommane.github.io/blog/nestjs-jwt-auth.html" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "How to Build JWT Authentication in NestJS",
+    "description": "A practical NestJS JWT authentication guide using Passport and @nestjs/jwt.",
+    "author": {"@type": "Person", "name": "Abdelilah Ommane", "url": "https://abdelilahommane.github.io/"},
+    "publisher": {"@type": "Person", "name": "Abdelilah Ommane"},
+    "datePublished": "2026-01-15",
+    "dateModified": "2026-01-15",
+    "mainEntityOfPage": "https://abdelilahommane.github.io/blog/nestjs-jwt-auth.html",
+    "keywords": ["NestJS", "JWT", "authentication", "backend", "Passport"]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header"><nav>
+    <a href="/" class="brand">Abdelilah&nbsp;Ommane</a>
+    <ul><li><a href="/">Home</a></li><li><a href="/about.html">About</a></li><li><a href="/blog/">Blog</a></li></ul>
+  </nav></header>
+
+  <main class="prose">
+    <h1>How to Build JWT Authentication in NestJS</h1>
+    <p class="byline">By Abdelilah Ommane · Backend Developer</p>
+
+    <h2>Short answer</h2>
+    <p>
+      Install <code>@nestjs/jwt</code> and <code>@nestjs/passport</code>, create an
+      <code>AuthModule</code> that issues a signed JWT on login and a
+      <code>JwtStrategy</code> that validates it on each request. Guard your routes
+      with <code>@UseGuards(AuthGuard('jwt'))</code>.
+    </p>
+
+    <h2>1. Install dependencies</h2>
+    <pre><code>npm i @nestjs/jwt @nestjs/passport passport passport-jwt @types/passport-jwt</code></pre>
+
+    <h2>2. Issue a token on login</h2>
+    <pre><code>async login(user: User) {
+  const payload = { sub: user.id, email: user.email };
+  return { access_token: this.jwtService.sign(payload) };
+}</code></pre>
+
+    <h2>3. Protect routes</h2>
+    <pre><code>@UseGuards(AuthGuard('jwt'))
+@Get('profile')
+getProfile(@Req() req) { return req.user; }</code></pre>
+
+    <h2>FAQ</h2>
+    <details><summary>Should I store JWTs in localStorage or cookies?</summary>
+      <p>HttpOnly cookies are safer against XSS. localStorage is simpler but exposed to script injection.</p></details>
+    <details><summary>How do I refresh tokens?</summary>
+      <p>Issue a short-lived access token plus a longer-lived refresh token; rotate the refresh token on use.</p></details>
+
+    <p><a href="/blog/">← All guides</a></p>
+  </main>
+  <footer><p>&copy; <span id="year"></span> Abdelilah Ommane — Backend Developer</p></footer>
+  <script src="/assets/js/main.js" defer></script>
+</body>
+</html>

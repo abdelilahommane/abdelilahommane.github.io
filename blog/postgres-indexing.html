@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PostgreSQL Indexing for Backend Developers — Abdelilah Ommane</title>
+  <meta name="description" content="When and how to add PostgreSQL indexes to speed up queries without hurting write performance." />
+  <link rel="canonical" href="https://abdelilahommane.github.io/blog/postgres-indexing.html" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "PostgreSQL Indexing for Backend Developers",
+    "description": "When and how to add PostgreSQL indexes to speed up queries without hurting write performance.",
+    "author": {"@type": "Person", "name": "Abdelilah Ommane", "url": "https://abdelilahommane.github.io/"},
+    "publisher": {"@type": "Person", "name": "Abdelilah Ommane"},
+    "datePublished": "2026-02-02",
+    "dateModified": "2026-02-02",
+    "mainEntityOfPage": "https://abdelilahommane.github.io/blog/postgres-indexing.html",
+    "keywords": ["PostgreSQL", "indexing", "database", "backend", "performance"]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header"><nav>
+    <a href="/" class="brand">Abdelilah&nbsp;Ommane</a>
+    <ul><li><a href="/">Home</a></li><li><a href="/about.html">About</a></li><li><a href="/blog/">Blog</a></li></ul>
+  </nav></header>
+
+  <main class="prose">
+    <h1>PostgreSQL Indexing for Backend Developers</h1>
+    <p class="byline">By Abdelilah Ommane · Backend Developer</p>
+
+    <h2>Short answer</h2>
+    <p>
+      Add an index on columns you filter or join on frequently (especially in
+      <code>WHERE</code>, <code>JOIN</code>, and <code>ORDER BY</code>). Use
+      <code>EXPLAIN ANALYZE</code> to confirm a query uses the index, and avoid
+      over-indexing — every index slows down <code>INSERT</code>/<code>UPDATE</code>.
+    </p>
+
+    <h2>Create a basic index</h2>
+    <pre><code>CREATE INDEX idx_orders_user_id ON orders (user_id);</code></pre>
+
+    <h2>Check if a query uses it</h2>
+    <pre><code>EXPLAIN ANALYZE SELECT * FROM orders WHERE user_id = 42;</code></pre>
+    <p>If you see <code>Index Scan</code>, the index is used. If you see
+      <code>Seq Scan</code>, it isn't.</p>
+
+    <h2>FAQ</h2>
+    <details><summary>When should I NOT add an index?</summary>
+      <p>On small tables, on columns updated very frequently, or on low-cardinality columns where a sequential scan is already fast.</p></details>
+    <details><summary>What is a composite index?</summary>
+      <p>An index on multiple columns, e.g. <code>(user_id, created_at)</code>, useful when queries filter on both together.</p></details>
+
+    <p><a href="/blog/">← All guides</a></p>
+  </main>
+  <footer><p>&copy; <span id="year"></span> Abdelilah Ommane — Backend Developer</p></footer>
+  <script src="/assets/js/main.js" defer></script>
+</body>
+</html>

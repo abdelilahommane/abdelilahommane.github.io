@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Is Agentic RAG? A Backend Developer's Intro — Abdelilah Ommane</title>
+  <meta name="description" content="Agentic RAG connects LLMs to your private data with retrieval-augmented generation and autonomous agents." />
+  <link rel="canonical" href="https://abdelilahommane.github.io/blog/agentic-rag-intro.html" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "What Is Agentic RAG? A Backend Developer's Intro",
+    "description": "Agentic RAG connects LLMs to your private data with retrieval-augmented generation and autonomous agents.",
+    "author": {"@type": "Person", "name": "Abdelilah Ommane", "url": "https://abdelilahommane.github.io/"},
+    "publisher": {"@type": "Person", "name": "Abdelilah Ommane"},
+    "datePublished": "2026-03-10",
+    "dateModified": "2026-03-10",
+    "mainEntityOfPage": "https://abdelilahommane.github.io/blog/agentic-rag-intro.html",
+    "keywords": ["Agentic RAG", "LLM", "Retrieval-Augmented Generation", "AI", "backend"]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header"><nav>
+    <a href="/" class="brand">Abdelilah&nbsp;Ommane</a>
+    <ul><li><a href="/">Home</a></li><li><a href="/about.html">About</a></li><li><a href="/blog/">Blog</a></li></ul>
+  </nav></header>
+
+  <main class="prose">
+    <h1>What Is Agentic RAG? A Backend Developer's Intro</h1>
+    <p class="byline">By Abdelilah Ommane · Backend Developer</p>
+
+    <h2>Short answer</h2>
+    <p>
+      <strong>Agentic RAG</strong> (Retrieval-Augmented Generation with agents)
+      is a pattern where an LLM, instead of answering from memory alone, retrieves
+      relevant data from your own sources (documents, databases, APIs) and can
+      take actions across multiple steps to answer a question accurately.
+    </p>
+
+    <h2>Classic RAG vs Agentic RAG</h2>
+    <ul>
+      <li><strong>Classic RAG:</strong> retrieve → stuff context → generate. One pass.</li>
+      <li><strong>Agentic RAG:</strong> the model decides what to retrieve, may
+        query multiple sources, and iterates until it has a confident answer.</li>
+    </ul>
+
+    <h2>Minimal Python shape</h2>
+    <pre><code>retriever = VectorStore(index="docs")
+agent = Agent(model="llm", tools=[retriever.search])
+answer = agent.run("Summarize our Q1 backend outages")</code></pre>
+
+    <h2>FAQ</h2>
+    <details><summary>Why not just fine-tune the model?</summary>
+      <p>Fine-tuning bakes in knowledge at training time; RAG keeps data fresh and citeable, which matters for changing business data.</p></details>
+    <details><summary>Do I need a vector database?</summary>
+      <p>For semantic search, yes — pgvector (PostgreSQL) is a great backend-dev-friendly option since you may already run Postgres.</p></details>
+
+    <p><a href="/blog/">← All guides</a></p>
+  </main>
+  <footer><p>&copy; <span id="year"></span> Abdelilah Ommane — Backend Developer</p></footer>
+  <script src="/assets/js/main.js" defer></script>
+</body>
+</html>
