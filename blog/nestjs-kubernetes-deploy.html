@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deploying NestJS to Kubernetes — Abdelilah Ommane</title>
+  <meta name="description" content="How to deploy a NestJS API on Kubernetes: containerize it, write a Deployment and Service, and expose it with an Ingress." />
+  <link rel="canonical" href="https://abdelilahommane.github.io/blog/nestjs-kubernetes-deploy.html" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Deploying NestJS to Kubernetes",
+    "description": "How to deploy a NestJS API on Kubernetes with a Deployment, Service, and Ingress.",
+    "author": {"@type": "Person", "name": "Abdelilah Ommane", "url": "https://abdelilahommane.github.io/"},
+    "publisher": {"@type": "Person", "name": "Abdelilah Ommane"},
+    "datePublished": "2026-02-10",
+    "dateModified": "2026-02-10",
+    "mainEntityOfPage": "https://abdelilahommane.github.io/blog/nestjs-kubernetes-deploy.html",
+    "keywords": ["NestJS", "Kubernetes", "k8s", "DevOps", "backend", "deployment"]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header"><nav>
+    <a href="/" class="brand">Abdelilah&nbsp;Ommane</a>
+    <ul><li><a href="/">Home</a></li><li><a href="/about.html">About</a></li><li><a href="/blog/">Blog</a></li></ul>
+  </nav></header>
+
+  <main class="prose">
+    <h1>Deploying NestJS to Kubernetes</h1>
+    <p class="byline">By Abdelilah Ommane · Backend Developer</p>
+
+    <h2>Short answer</h2>
+    <p>
+      Containerize the API (you already have a Dockerfile), then define a Kubernetes
+      <code>Deployment</code> (runs N pods), a <code>Service</code> (stable internal IP),
+      and an <code>Ingress</code> (external HTTPS). Apply with <code>kubectl apply -f</code>.
+    </p>
+
+    <h2>1. Deployment</h2>
+    <pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata: { name: nest-api }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: nest-api } }
+  template:
+    metadata: { labels: { app: nest-api } }
+    spec:
+      containers:
+        - name: nest-api
+          image: your-registry/nest-api:1.0.0
+          ports: [{ containerPort: 3000 }]
+          readinessProbe:
+            httpGet: { path: /health, port: 3000 }</code></pre>
+
+    <h2>2. Service</h2>
+    <pre><code>apiVersion: v1
+kind: Service
+metadata: { name: nest-api-svc }
+spec:
+  selector: { app: nest-api }
+  ports: [{ port: 80, targetPort: 3000 }]</code></pre>
+
+    <h2>3. Ingress</h2>
+    <pre><code>apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: nest-api-ingress }
+spec:
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - path: / { pathType: Prefix, backend: { service: { name: nest-api-svc, port: { number: 80 } } } }</code></pre>
+
+    <h2>FAQ</h2>
+    <details><summary>How do I handle config/secrets?</summary>
+      <p>Put connection strings in a Kubernetes <code>Secret</code> and mount them as env vars via <code>envFrom: secretRef</code> — never bake them into the image.</p></details>
+    <details><summary>How do rolling updates work?</summary>
+      <p>By default Kubernetes does a rolling update: it brings up new pods and drains old ones gradually, so the API stays available with zero downtime.</p></details>
+
+    <p><a href="/blog/">&larr; All guides</a></p>
+  </main>
+  <footer><p>&copy; <span id="year"></span> Abdelilah Ommane — Backend Developer</p></footer>
+  <script src="/assets/js/main.js" defer></script>
+</body>
+</html>

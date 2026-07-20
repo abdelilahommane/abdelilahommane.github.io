@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redis Caching in NestJS — Abdelilah Ommane</title>
+  <meta name="description" content="How to add Redis caching to a NestJS API with @nestjs/cache-manager and ioredis to cut database load and latency." />
+  <link rel="canonical" href="https://abdelilahommane.github.io/blog/redis-caching-nestjs.html" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Redis Caching in NestJS",
+    "description": "How to add Redis caching to a NestJS API with @nestjs/cache-manager and ioredis.",
+    "author": {"@type": "Person", "name": "Abdelilah Ommane", "url": "https://abdelilahommane.github.io/"},
+    "publisher": {"@type": "Person", "name": "Abdelilah Ommane"},
+    "datePublished": "2026-02-10",
+    "dateModified": "2026-02-10",
+    "mainEntityOfPage": "https://abdelilahommane.github.io/blog/redis-caching-nestjs.html",
+    "keywords": ["NestJS", "Redis", "cache-manager", "caching", "backend", "performance"]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header"><nav>
+    <a href="/" class="brand">Abdelilah&nbsp;Ommane</a>
+    <ul><li><a href="/">Home</a></li><li><a href="/about.html">About</a></li><li><a href="/blog/">Blog</a></li></ul>
+  </nav></header>
+
+  <main class="prose">
+    <h1>Redis Caching in NestJS</h1>
+    <p class="byline">By Abdelilah Ommane · Backend Developer</p>
+
+    <h2>Short answer</h2>
+    <p>
+      Install <code>@nestjs/cache-manager</code> and <code>ioredis</code>, register
+      <code>CacheModule</code> with a Redis store in <code>AppModule</code>, then inject
+      <code>Cache</code> and use <code>cache.get()</code> / <code>cache.set()</code> around
+      expensive reads. This cuts database load and response latency.
+    </p>
+
+    <h2>1. Install</h2>
+    <pre><code>npm i @nestjs/cache-manager cache-manager ioredis</code></pre>
+
+    <h2>2. Register the Redis store</h2>
+    <pre><code>import { CacheModule } from '@nestjs/cache-manager';
+import { redisStore } from 'cache-manager/ioredis';
+
+CacheModule.registerAsync({
+  isGlobal: true,
+  useFactory: async () => ({
+    store: await redisStore({ host: 'localhost', port: 6379 }),
+    ttl: 60,
+  }),
+})</code></pre>
+
+    <h2>3. Use it in a service</h2>
+    <pre><code>@Injectable()
+export class ProductsService {
+  constructor(@Inject(CACHE_MANAGER) private cache: Cache) {}
+
+  async get(id: string) {
+    const hit = await this.cache.get(`product:${id}`);
+    if (hit) return hit;
+    const product = await this.repo.findById(id);
+    await this.cache.set(`product:${id}`, product, 60);
+    return product;
+  }
+}</code></pre>
+
+    <h2>FAQ</h2>
+    <details><summary>When should I invalidate the cache?</summary>
+      <p>On writes that change the cached data — delete or overwrite the key in the same transaction path that updates the database, so reads never serve stale values.</p></details>
+    <details><summary>Redis vs in-memory cache?</summary>
+      <p>In-memory is per-instance and lost on restart; Redis is shared across instances and survives restarts, which is why it's the right choice for multi-instance or clustered deployments.</p></details>
+
+    <p><a href="/blog/">&larr; All guides</a></p>
+  </main>
+  <footer><p>&copy; <span id="year"></span> Abdelilah Ommane — Backend Developer</p></footer>
+  <script src="/assets/js/main.js" defer></script>
+</body>
+</html>

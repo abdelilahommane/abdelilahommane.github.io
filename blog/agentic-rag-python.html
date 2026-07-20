@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building Agentic RAG with Python and LangChain — Abdelilah Ommane</title>
+  <meta name="description" content="A hands-on introduction to agentic RAG in Python: retrieve context from your data, then let an LLM agent reason and act over it." />
+  <link rel="canonical" href="https://abdelilahommane.github.io/blog/agentic-rag-python.html" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Building Agentic RAG with Python and LangChain",
+    "description": "A hands-on introduction to agentic RAG in Python with LangChain.",
+    "author": {"@type": "Person", "name": "Abdelilah Ommane", "url": "https://abdelilahommane.github.io/"},
+    "publisher": {"@type": "Person", "name": "Abdelilah Ommane"},
+    "datePublished": "2026-02-10",
+    "dateModified": "2026-02-10",
+    "mainEntityOfPage": "https://abdelilahommane.github.io/blog/agentic-rag-python.html",
+    "keywords": ["Agentic RAG", "RAG", "LangChain", "Python", "LLM", "AI engineering"]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header"><nav>
+    <a href="/" class="brand">Abdelilah&nbsp;Ommane</a>
+    <ul><li><a href="/">Home</a></li><li><a href="/about.html">About</a></li><li><a href="/blog/">Blog</a></li></ul>
+  </nav></header>
+
+  <main class="prose">
+    <h1>Building Agentic RAG with Python and LangChain</h1>
+    <p class="byline">By Abdelilah Ommane · Backend Developer</p>
+
+    <h2>Short answer</h2>
+    <p>
+      Agentic RAG adds an LLM <em>agent</em> on top of retrieval-augmented generation: instead
+      of a single retrieve-then-answer step, the agent can decide to search, re-search, call tools,
+      and reason over your private data. In Python, LangChain's
+      <code>create_retrieval_agent</code> or a tool-wrapped retriever is the common pattern.
+    </p>
+
+    <h2>1. Install</h2>
+    <pre><code>pip install langchain langchain-openai langchain-community chromadb</code></pre>
+
+    <h2>2. Build a retriever over your data</h2>
+    <pre><code>from langchain_community.vectorstores import Chroma
+from langchain_openai import OpenAIEmbeddings
+
+vectordb = Chroma.from_documents(docs, OpenAIEmbeddings())
+retriever = vectordb.as_retriever(search_kwargs={"k": 4})</code></pre>
+
+    <h2>3. Wrap it as a tool for an agent</h2>
+    <pre><code>from langchain.agents import AgentExecutor, create_openai_tools_agent
+from langchain_core.prompts import ChatPromptTemplate
+
+tool = RetrieverTool.from_llama_index(retriever, "search_docs", "Search private docs.")
+agent = create_openai_tools_agent(llm, [tool], prompt)
+executor = AgentExecutor(agent=agent, tools=[tool], verbose=True)
+
+executor.invoke({"input": "What does our refund policy say about late returns?"})</code></pre>
+
+    <h2>FAQ</h2>
+    <details><summary>Agentic RAG vs classic RAG?</summary>
+      <p>Classic RAG does one retrieval then answers. Agentic RAG lets the model plan: it can retrieve, reflect, retrieve again, or call other tools before answering — better for multi-step or ambiguous questions.</p></details>
+    <details><summary>Do I need a vector database?</summary>
+      <p>For real corpora, yes — Chroma, pgvector, or Pinecone store embeddings for semantic search. For a handful of documents, in-memory splitting can work, but a vector store scales.</p></details>
+
+    <p><a href="/blog/">&larr; All guides</a></p>
+  </main>
+  <footer><p>&copy; <span id="year"></span> Abdelilah Ommane — Backend Developer</p></footer>
+  <script src="/assets/js/main.js" defer></script>
+</body>
+</html>
