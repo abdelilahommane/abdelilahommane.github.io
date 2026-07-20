@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Build a REST API with NestJS (Step by Step) — Abdelilah Ommane</title>
+  <meta name="description" content="A step-by-step NestJS REST API tutorial: scaffold the project, build a controller, service, and DTO, then test the endpoint." />
+  <link rel="canonical" href="https://abdelilahommane.github.io/blog/nestjs-rest-api.html" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "How to Build a REST API with NestJS (Step by Step)",
+    "description": "A step-by-step NestJS REST API tutorial: controller, service, and DTO.",
+    "author": {"@type": "Person", "name": "Abdelilah Ommane", "url": "https://abdelilahommane.github.io/"},
+    "publisher": {"@type": "Person", "name": "Abdelilah Ommane"},
+    "datePublished": "2026-02-01",
+    "dateModified": "2026-02-01",
+    "mainEntityOfPage": "https://abdelilahommane.github.io/blog/nestjs-rest-api.html",
+    "keywords": ["NestJS", "REST API", "backend", "Node.js", "TypeScript"]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header"><nav>
+    <a href="/" class="brand">Abdelilah&nbsp;Ommane</a>
+    <ul><li><a href="/">Home</a></li><li><a href="/about.html">About</a></li><li><a href="/blog/">Blog</a></li></ul>
+  </nav></header>
+
+  <main class="prose">
+    <h1>How to Build a REST API with NestJS (Step by Step)</h1>
+    <p class="byline">By Abdelilah Ommane · Backend Developer</p>
+
+    <h2>Short answer</h2>
+    <p>
+      Scaffold with the Nest CLI, then split logic into three pieces: a <strong>controller</strong>
+      (handles HTTP), a <strong>service</strong> (holds business logic), and a <strong>module</strong>
+      (wires them together). Use a <strong>DTO</strong> to validate incoming data.
+    </p>
+
+    <h2>1. Scaffold the project</h2>
+    <pre><code>npm i -g @nestjs/cli
+nest new my-api
+cd my-api
+nest generate resource users</code></pre>
+
+    <h2>2. Controller (HTTP layer)</h2>
+    <pre><code>@Controller('users')
+export class UsersController {
+  constructor(private readonly users: UsersService) {}
+
+  @Post()
+  create(@Body() dto: CreateUserDto) {
+    return this.users.create(dto);
+  }
+
+  @Get()
+  findAll() {
+    return this.users.findAll();
+  }
+}</code></pre>
+
+    <h2>3. Service (business logic)</h2>
+    <pre><code>@Injectable()
+export class UsersService {
+  private users: CreateUserDto[] = [];
+
+  create(dto: CreateUserDto) {
+    this.users.push(dto);
+    return dto;
+  }
+
+  findAll() {
+    return this.users;
+  }
+}</code></pre>
+
+    <h2>4. DTO (validation)</h2>
+    <pre><code>import { IsEmail, IsString } from 'class-validator';
+
+export class CreateUserDto {
+  @IsString() name: string;
+  @IsEmail() email: string;
+}</code></pre>
+
+    <h2>FAQ</h2>
+    <details><summary>NestJS vs Express for a REST API?</summary>
+      <p>NestJS is built on top of Express (or Fastify) and adds a structured, opinionated architecture (modules, DI, decorators). Use it when you want maintainability at scale; use raw Express for tiny scripts.</p></details>
+    <details><summary>How do I validate the DTO?</summary>
+      <p>Enable <code>ValidationPipe</code> globally (<code>app.useGlobalPipes(new ValidationPipe())</code>) and decorate the DTO fields with <code>class-validator</code> rules as shown above.</p></details>
+
+    <p><a href="/blog/">&larr; All guides</a></p>
+  </main>
+  <footer><p>&copy; <span id="year"></span> Abdelilah Ommane — Backend Developer</p></footer>
+  <script src="/assets/js/main.js" defer></script>
+</body>
+</html>

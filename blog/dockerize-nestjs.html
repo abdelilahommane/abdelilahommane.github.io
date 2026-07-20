@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Dockerize a NestJS API — Abdelilah Ommane</title>
+  <meta name="description" content="A practical guide to containerizing a NestJS API with Docker and Docker Compose, including multi-stage builds and a PostgreSQL service." />
+  <link rel="canonical" href="https://abdelilahommane.github.io/blog/dockerize-nestjs.html" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "How to Dockerize a NestJS API",
+    "description": "A practical guide to containerizing a NestJS API with Docker and Docker Compose.",
+    "author": {"@type": "Person", "name": "Abdelilah Ommane", "url": "https://abdelilahommane.github.io/"},
+    "publisher": {"@type": "Person", "name": "Abdelilah Ommane"},
+    "datePublished": "2026-02-01",
+    "dateModified": "2026-02-01",
+    "mainEntityOfPage": "https://abdelilahommane.github.io/blog/dockerize-nestjs.html",
+    "keywords": ["NestJS", "Docker", "Docker Compose", "backend", "containerization"]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header"><nav>
+    <a href="/" class="brand">Abdelilah&nbsp;Ommane</a>
+    <ul><li><a href="/">Home</a></li><li><a href="/about.html">About</a></li><li><a href="/blog/">Blog</a></li></ul>
+  </nav></header>
+
+  <main class="prose">
+    <h1>How to Dockerize a NestJS API</h1>
+    <p class="byline">By Abdelilah Ommane · Backend Developer</p>
+
+    <h2>Short answer</h2>
+    <p>
+      Add a <code>Dockerfile</code> with a multi-stage build (install &#8594; build &#8594; run),
+      add a <code>.dockerignore</code>, then run it with <code>docker build</code> and
+      <code>docker run -p 3000:3000</code>. For a real project, use <code>docker-compose.yml</code>
+      to also spin up PostgreSQL.
+    </p>
+
+    <h2>1. Create a multi-stage Dockerfile</h2>
+    <pre><code># syntax=docker/dockerfile:1
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:20-alpine AS prod
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+EXPOSE 3000
+CMD ["node", "dist/main"]</code></pre>
+
+    <h2>2. Add a .dockerignore</h2>
+    <pre><code>node_modules
+dist
+.git
+.env
+npm-debug.log</code></pre>
+
+    <h2>3. Build and run</h2>
+    <pre><code>docker build -t nest-api .
+docker run -p 3000:3000 nest-api</code></pre>
+
+    <h2>4. Add PostgreSQL with Docker Compose</h2>
+    <pre><code>version: "3.8"
+services:
+  api:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/app
+    depends_on: [db]
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=app
+    ports: ["5432:5432"]</code></pre>
+
+    <h2>FAQ</h2>
+    <details><summary>Why a multi-stage build?</summary>
+      <p>It keeps the final image small — dev dependencies and the source TypeScript never ship to the production image, only the compiled <code>dist</code> and runtime packages.</p></details>
+    <details><summary>Should I run migrations in the container?</summary>
+      <p>Run schema migrations as a separate one-off step (<code>docker compose run api npx typeorm migration:run</code>) or as an init job, not on every container start, to avoid race conditions with multiple replicas.</p></details>
+
+    <p><a href="/blog/">&larr; All guides</a></p>
+  </main>
+  <footer><p>&copy; <span id="year"></span> Abdelilah Ommane — Backend Developer</p></footer>
+  <script src="/assets/js/main.js" defer></script>
+</body>
+</html>

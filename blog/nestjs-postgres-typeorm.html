@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Connect PostgreSQL to NestJS with TypeORM — Abdelilah Ommane</title>
+  <meta name="description" content="A practical NestJS + PostgreSQL setup using TypeORM: install deps, configure the DataSource, define an entity, and run a query." />
+  <link rel="canonical" href="https://abdelilahommane.github.io/blog/nestjs-postgres-typeorm.html" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "How to Connect PostgreSQL to NestJS with TypeORM",
+    "description": "A practical NestJS + PostgreSQL setup using TypeORM.",
+    "author": {"@type": "Person", "name": "Abdelilah Ommane", "url": "https://abdelilahommane.github.io/"},
+    "publisher": {"@type": "Person", "name": "Abdelilah Ommane"},
+    "datePublished": "2026-02-01",
+    "dateModified": "2026-02-01",
+    "mainEntityOfPage": "https://abdelilahommane.github.io/blog/nestjs-postgres-typeorm.html",
+    "keywords": ["NestJS", "PostgreSQL", "TypeORM", "backend", "database"]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header"><nav>
+    <a href="/" class="brand">Abdelilah&nbsp;Ommane</a>
+    <ul><li><a href="/">Home</a></li><li><a href="/about.html">About</a></li><li><a href="/blog/">Blog</a></li></ul>
+  </nav></header>
+
+  <main class="prose">
+    <h1>How to Connect PostgreSQL to NestJS with TypeORM</h1>
+    <p class="byline">By Abdelilah Ommane · Backend Developer</p>
+
+    <h2>Short answer</h2>
+    <p>
+      Install <code>@nestjs/typeorm</code> and <code>pg</code>, register <code>TypeOrmModule.forRoot()</code>
+      with your Postgres connection in <code>AppModule</code>, define an <code>@Entity()</code> class,
+      then inject a repository with <code>@InjectRepository(Entity)</code> to read and write data.
+    </p>
+
+    <h2>1. Install dependencies</h2>
+    <pre><code>npm i @nestjs/typeorm typeorm pg</code></pre>
+
+    <h2>2. Configure the connection</h2>
+    <pre><code>// app.module.ts
+import { TypeOrmModule } from '@nestjs/typeorm';
+
+@Module({
+  imports: [
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      host: process.env.DB_HOST,
+      port: 5432,
+      username: process.env.DB_USER,
+      password: process.env.DB_PASS,
+      database: process.env.DB_NAME,
+      autoLoadEntities: true,
+      synchronize: false, // use migrations in production
+    }),
+  ],
+})
+export class AppModule {}</code></pre>
+
+    <h2>3. Define an entity</h2>
+    <pre><code>// user.entity.ts
+import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+
+@Entity()
+export class User {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ unique: true })
+  email: string;
+}</code></pre>
+
+    <h2>4. Inject and use the repository</h2>
+    <pre><code>@Injectable()
+export class UsersService {
+  constructor(
+    @InjectRepository(User) private repo: Repository&lt;User&gt;,
+  ) {}
+
+  create(email: string) {
+    return this.repo.save(this.repo.create({ email }));
+  }
+}</code></pre>
+
+    <h2>FAQ</h2>
+    <details><summary>Should I use synchronize: true?</summary>
+      <p>Only in development. In production set <code>synchronize: false</code> and manage the schema with TypeORM migrations so deployments are predictable.</p></details>
+    <details><summary>TypeORM or Prisma for NestJS?</summary>
+      <p>Both work. TypeORM has first-class NestJS integration and decorators; Prisma offers a type-safe query client. Pick based on whether you prefer decorator-based entities or a schema-first approach.</p></details>
+
+    <p><a href="/blog/">&larr; All guides</a></p>
+  </main>
+  <footer><p>&copy; <span id="year"></span> Abdelilah Ommane — Backend Developer</p></footer>
+  <script src="/assets/js/main.js" defer></script>
+</body>
+</html>
